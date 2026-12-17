@@ -4,12 +4,15 @@ Suite de protection contre le vol de tokens/sessions (token grabbers), en trois 
 
 1. **`extension/`** — Extension navigateur (Manifest V3, TypeScript). Détecte et bloque
    le phishing, l'exfiltration de tokens vers des domaines tiers, et les demandes
-   d'autorisation OAuth abusives. *(Phase 1 — en cours)*
+   d'autorisation OAuth abusives. *(Phase 1 — faite)*
 2. **`desktop/`** — Application desktop Windows (C#/.NET). Pare-feu par application
    (Windows Filtering Platform) + surveillance des fichiers sensibles (ETW / mini-filter).
-   *(Phase 2)*
-3. **`grabber-test/`** — Banc de test : token grabber(s) de démonstration, **inoffensifs
-   et confinés en local**, pour valider la protection en toute sécurité. *(Phase 3)*
+   *(Phase 2 — fondations portables faites ; partie Windows à venir)*
+
+Le **banc de test** (token grabber(s) de démonstration, inoffensifs et confinés en
+local, pour valider la protection) est volontairement tenu **hors de ce dépôt**, dans
+un **dépôt privé séparé**, afin de garder le produit de protection propre et d'éviter
+toute mauvaise lecture d'un dépôt de sécurité contenant un « grabber ».
 
 Bonus prévu : communication **Native Messaging** entre l'extension et l'app desktop
 (l'extension signale l'état des sessions ; l'app peut demander le verrouillage/purge des
@@ -38,8 +41,9 @@ en revanche :
 
 | Brique | Statut |
 |--------|--------|
-| Extension | 🚧 En développement |
-| Desktop | ⏳ À venir |
-| Grabber de test | ⏳ À venir |
+| Extension | ✅ Fonctionnelle |
+| Desktop (portable) | ✅ Fondations (`Tgp.Core`, `Tgp.NativeMessaging`) |
+| Desktop (Windows WFP/ETW) | ⏳ À venir (via CI Windows) |
+| Banc de test | ✅ Fait — dépôt privé séparé |
 
 Voir [`docs/`](docs/) pour l'architecture détaillée.
