@@ -4,12 +4,14 @@
   "version": "0.1.0",
   "description": "Détecte et bloque le phishing, l'exfiltration de tokens et les autorisations OAuth abusives.",
   "minimum_chrome_version": "111",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzwx9HqmdDGOdSPaR4QL0LXTbdi2aB4HeqrSQLretvYKyqmAMZnpFssTIx7GLsJuHhmBbG1ts96HvG1W3PX3P/GOg10Ynv7EM3cj/2qxem+4tyNExr5BgP88Q2PbW7LvOvL6c3w3ef0mAI6P/XVhmehYwhq1jtqL97gJJITTYkvZzqG+jWMYH92dPu1BOmgJmCn1Lgvun8FatOakoRuD6Ht3IcwnrXcedgxob2NO1Q7lFvHqInyd5X9EFNfTap0i9G8Mk1GN/1Sn9iazKQlE6uzKFoTLyFmR+xwjaUZ/e3QIQFmibU11IfPwH4Eo2jD7ge1Yd4dez3f4XWI6w6+JuEwIDAQAB",
   "permissions": [
     "storage",
     "declarativeNetRequest",
     "declarativeNetRequestFeedback",
     "webRequest",
     "tabs",
+    "cookies",
     "scripting",
     "notifications",
     "nativeMessaging"

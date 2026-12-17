@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Tgp.Host</RootNamespace>
+    <AssemblyName>Tgp.Host</AssemblyName>
+    <!-- Nom de l'exécutable invoqué par le navigateur via le manifeste d'hôte. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tgp.Core\Tgp.Core.csproj" />
+    <ProjectReference Include="..\Tgp.NativeMessaging\Tgp.NativeMessaging.csproj" />
+  </ItemGroup>
+
+</Project>

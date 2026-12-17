@@ -29,3 +29,7 @@ Thumbs.db
 # Env
 .env
 .env.local
+
+# Clés privées (épinglage ID extension, signature .crx) — NE JAMAIS committer
+*.pem
+extension/key.pem

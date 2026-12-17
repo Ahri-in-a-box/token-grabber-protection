@@ -1,0 +1,9 @@
+{
+  "name": "com.tgp.desktop",
+  "description": "Token Grabber Protection — hôte compagnon desktop",
+  "path": "/CHEMIN/ABSOLU/VERS/Tgp.Host",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://ebidleobffkkcpjjglafoppobgcghbme/"
+  ]
+}

@@ -88,7 +88,11 @@ public sealed class NativeMessagingHost
         await _writeLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            await NativeMessageFraming.WriteMessageAsync(_output, command, _options, ct).ConfigureAwait(false);
+            // Sérialisation par type d'exécution (object) : sans cela, un appel
+            // avec T = DesktopCommand (type abstrait) n'émettrait que les
+            // propriétés de la base et perdrait p. ex. "reason"/"domain".
+            await NativeMessageFraming.WriteMessageAsync(
+                _output, (object)command, _options, ct).ConfigureAwait(false);
         }
         finally
         {

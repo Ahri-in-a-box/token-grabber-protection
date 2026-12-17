@@ -28,6 +28,31 @@ public static class NativeMessageFraming
         return framed;
     }
 
+    /// <summary>
+    /// Variante non générique : sérialise selon le <b>type d'exécution</b> de
+    /// l'objet. Indispensable pour les hiérarchies polymorphes (ex.
+    /// <c>DesktopCommand</c>) où le type statique de l'appelant n'exposerait que
+    /// les propriétés de la classe de base.
+    /// </summary>
+    public static byte[] Encode(object message, JsonSerializerOptions? options = null)
+    {
+        byte[] payload = JsonSerializer.SerializeToUtf8Bytes(
+            message, message.GetType(), options ?? TgpJson.Options);
+        var framed = new byte[4 + payload.Length];
+        BinaryPrimitives.WriteInt32LittleEndian(framed.AsSpan(0, 4), payload.Length);
+        payload.CopyTo(framed, 4);
+        return framed;
+    }
+
+    /// <summary>Écrit un message encadré, sérialisé selon son type d'exécution.</summary>
+    public static async Task WriteMessageAsync(
+        Stream output, object message, JsonSerializerOptions? options, CancellationToken ct)
+    {
+        byte[] framed = Encode(message, options);
+        await output.WriteAsync(framed, ct).ConfigureAwait(false);
+        await output.FlushAsync(ct).ConfigureAwait(false);
+    }
+
     /// <summary>Décode un bloc encadré (préfixe + JSON) en un objet de type <typeparamref name="T"/>.</summary>
     public static T? Decode<T>(ReadOnlySpan<byte> framed, JsonSerializerOptions? options = null)
     {

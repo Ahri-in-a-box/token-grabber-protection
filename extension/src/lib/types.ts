@@ -114,3 +114,22 @@ export interface ExtensionState {
   stats: Stats;
   alerts: Alert[];
 }
+
+/**
+ * État de « verrouillage des sessions » posé en réponse à une commande
+ * `lock-sessions` venue de l'app desktop (pont Native Messaging, bonus).
+ * Purement indicatif : sert de marquage d'état + base d'affichage UI.
+ */
+export interface LockState {
+  locked: boolean;
+  /** Raison fournie par l'app desktop. */
+  reason: string;
+  /** Horodatage (ms epoch) du dernier changement d'état. */
+  timestamp: number;
+}
+
+export const DEFAULT_LOCK_STATE: LockState = {
+  locked: false,
+  reason: '',
+  timestamp: 0,
+};

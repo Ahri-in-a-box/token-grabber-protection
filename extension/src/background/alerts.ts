@@ -13,6 +13,16 @@ const STAT_BY_CATEGORY: Record<AlertCategory, keyof Stats> = {
 
 let sessionCount = 0;
 
+// --- Transfert centralisé vers l'app desktop (pont Native Messaging, bonus) --
+// Le service worker enregistre ici un « forwarder » : ainsi TOUTE alerte levée
+// via raiseAlert() est transmise à l'hôte natif (si connecté), sans que alerts.ts
+// dépende du module native-host — on garde le découplage.
+let alertForwarder: ((alert: Alert) => void) | null = null;
+
+export function setAlertForwarder(cb: ((alert: Alert) => void) | null): void {
+  alertForwarder = cb;
+}
+
 function updateBadge(): void {
   const text = sessionCount > 99 ? '99+' : String(sessionCount);
   chrome.action.setBadgeBackgroundColor({ color: '#dc2626' });
@@ -53,6 +63,12 @@ export async function raiseAlert(input: RaiseAlertInput): Promise<Alert> {
   sessionCount += 1;
   updateBadge();
   notify(alert);
+  // Transmission au desktop (no-op si aucun forwarder enregistré / hôte absent).
+  try {
+    alertForwarder?.(alert);
+  } catch (err) {
+    log.warn('Transfert d\'alerte vers le desktop échoué:', err);
+  }
   log.info('Alerte', alert.severity, alert.category, '→', alert.title);
   return alert;
 }

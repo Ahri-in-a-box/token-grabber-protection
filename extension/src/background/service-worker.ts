@@ -20,9 +20,10 @@ import { assessOAuth } from '../lib/oauth.js';
 import { assessRequest } from '../lib/exfiltration.js';
 import { getHostname, getRegistrableDomain } from '../lib/url.js';
 import { log } from '../lib/logger.js';
-import { raiseAlert, resetBadge } from './alerts.js';
+import { raiseAlert, resetBadge, setAlertForwarder } from './alerts.js';
 import { blockDomain, clearDynamicRules } from './dnr.js';
 import * as nativeHost from './native-host.js';
+import { handleDesktopCommand } from './native-commands.js';
 
 // --- Cache de réglages en mémoire (lecture synchrone dans les handlers) -----
 let settingsCache: Settings = { ...DEFAULT_SETTINGS };
@@ -41,6 +42,15 @@ function syncNativeHost(): void {
     nativeHost.disconnect();
   }
 }
+
+// Forwarder centralisé : toute alerte levée via raiseAlert() est transmise à
+// l'hôte natif si le pont est activé (reportAlert est un no-op s'il n'est pas
+// connecté). Évite de disperser les appels reportAlert dans les handlers.
+setAlertForwarder((alert) => {
+  if (settingsCache.nativeMessagingEnabled) {
+    nativeHost.reportAlert(alert);
+  }
+});
 
 loadSettings();
 onStorageChanged((changes) => {
@@ -101,7 +111,7 @@ chrome.webRequest.onBeforeRequest.addListener(
     const willBlock = settingsCache.exfiltrationMode === 'block' && verdict.severity === 'critical';
 
     void (async () => {
-      const alert = await raiseAlert({
+      await raiseAlert({
         category: 'exfiltration',
         severity: verdict.severity,
         title: willBlock ? 'Exfiltration bloquée' : 'Exfiltration détectée',
@@ -119,9 +129,8 @@ chrome.webRequest.onBeforeRequest.addListener(
       if (willBlock) {
         await blockDomain(verdict.targetDomain);
       }
-      if (settingsCache.nativeMessagingEnabled) {
-        nativeHost.reportAlert(alert);
-      }
+      // Le transfert vers l'hôte natif est centralisé dans raiseAlert
+      // (voir setAlertForwarder ci-dessus) — plus besoin de l'appeler ici.
     })();
   },
   { urls: ['<all_urls>'] },
@@ -295,8 +304,14 @@ async function handleMessage(msg: RuntimeMessage): Promise<unknown> {
 // --- Commandes venant de l'app desktop (bonus) ------------------------------
 nativeHost.setCommandHandler((cmd) => {
   log.warn('Action demandée par l\'app desktop:', cmd.type);
-  // TODO (phase bonus) : purge réelle des cookies via l'API chrome.cookies
-  // (permission à ajouter) et verrouillage des sessions.
+  // Garde-fou : on n'exécute les commandes que si l'utilisateur a activé le pont.
+  if (!settingsCache.nativeMessagingEnabled) {
+    log.warn('Commande desktop ignorée : pont désactivé.');
+    return;
+  }
+  void handleDesktopCommand(cmd).catch((err) =>
+    log.error('Échec d\'exécution de la commande desktop', cmd.type, err),
+  );
 });
 
 // Nettoyage des règles dynamiques au démarrage du navigateur (état propre).
