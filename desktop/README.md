@@ -47,26 +47,47 @@ Tout cible `net8.0`. Aucune dépendance Windows-only.
   `session`, sortants `lock-sessions` / `purge-cookies`). Hôte natif =
   `com.tgp.desktop`.
 
-## Ce qui reste à implémenter côté Windows (projet dédié ultérieur)
+## Partie Windows (`Tgp.Windows`, `net8.0-windows`, admin)
 
-- `IFirewall` → **Windows Filtering Platform (WFP)** : filtrage réseau sortant
-  par processus.
-- `IFileMonitor` → **ETW / minifilter** : détection des *lectures* de fichiers
-  sensibles et identification du processus lecteur. (La version portable
-  `FileSystemWatcherMonitor` ne voit que les *modifications*, pas les lectures.)
-- `IProcessWatcher` → surveillance réelle du cycle de vie des processus.
-- Hébergement en **service Windows** + intégration DPAPI pour la clé `Local State`.
+Les implémentations **réelles et spécifiques à Windows** vivent désormais dans
+`src/Tgp.Windows` (projet `net8.0-windows`, **exclu du filtre portable**) :
 
-Ces implémentations vivront dans un projet `net8.0-windows` séparé, qui
-référencera `Tgp.Core`/`Tgp.NativeMessaging` et branchera les vraies API sur ces
-interfaces, sans rien changer au code portable.
+- `IFirewall` → `WindowsFirewallComFirewall` : **API COM** du pare-feu Windows
+  (`INetFwPolicy2`, liaison tardive), blocage **sortant par application**. Un
+  squelette `WfpFirewall` esquisse l'alternative **WFP brute** future derrière
+  la même interface (décision « les deux, COM d'abord »).
+- `IFileMonitor` → `EtwFileMonitor` : **détection ETW** (provider kernel
+  `FileIO`) des *lectures* de fichiers sensibles + identification du processus
+  lecteur. (Le *blocage* des lectures = minifilter kernel, **hors scope**.)
+- `IProcessWatcher` → `EtwProcessWatcher` : démarrages/arrêts de processus (ETW).
+- **Service Windows** (`Host` + `AddWindowsService` + DI + logs Event Log &
+  fichier). **Défauts sûrs** : surveille/alerte, ne bloque une app *que* si elle
+  est listée dans `AppPolicy.BlockedApps` (vide par défaut).
 
-## Build & test (macOS, Linux ou Windows)
+> ⚠️ **Nécessite Windows + administrateur à l'exécution.** La **compilation** est
+> validée par la CI Windows (et compile aussi sur macOS via
+> `EnableWindowsTargeting`) ; les tests *bout-à-bout* COM/ETW se font sur une
+> **VM Windows admin**. Détails : [`docs/windows-service.md`](../docs/windows-service.md).
+
+Reste pour plus tard : minifilter kernel (blocage des lectures), WFP brut,
+intégration DPAPI pour la clé `Local State`.
+
+## Build & test
 
 Prérequis : **SDK .NET 8+** (`dotnet --version`). Sur macOS :
 `brew install --cask dotnet-sdk`, ou l'installeur officiel.
 
+**Partie portable** (macOS, Linux ou Windows) — via le **filtre de solution**
+qui exclut `Tgp.Windows` :
+
 ```bash
-dotnet build desktop/Tgp.sln
+dotnet build desktop/Tgp.Portable.slnf
+dotnet test desktop/Tgp.Portable.slnf
+```
+
+**Solution complète** (inclut `Tgp.Windows`) — la compilation Windows-only n'est
+garantie que sur Windows / CI :
+
+```bash
 dotnet test desktop/Tgp.sln
 ```

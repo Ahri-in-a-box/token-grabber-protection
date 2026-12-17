@@ -51,6 +51,20 @@ public sealed class AppPolicy
     [JsonPropertyName("watchedPaths")]
     public List<string> WatchedPaths { get; set; } = new();
 
+    /// <summary>
+    /// Applications dont le trafic réseau sortant doit être bloqué par le
+    /// pare-feu (chemin d'exécutable complet ou simple nom de fichier, p. ex.
+    /// <c>C:\\…\\grabber.exe</c> ou <c>grabber.exe</c>).
+    /// <para>
+    /// <b>Défaut sûr :</b> cette liste est <b>vide</b>. Le service Windows ne
+    /// bloque JAMAIS une application de sa propre initiative ; il ne pose une
+    /// règle de blocage que pour une entrée explicitement listée ici. Tout le
+    /// reste est seulement surveillé et signalé (voir la doc du service Windows).
+    /// </para>
+    /// </summary>
+    [JsonPropertyName("blockedApps")]
+    public List<string> BlockedApps { get; set; } = new();
+
     /// <summary>Politique par défaut.</summary>
     public static AppPolicy Default => new();
 }

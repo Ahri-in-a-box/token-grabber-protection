@@ -1,0 +1,13 @@
+{
+  "solution": {
+    "path": "Tgp.sln",
+    "projects": [
+      "src\\Tgp.Core\\Tgp.Core.csproj",
+      "src\\Tgp.NativeMessaging\\Tgp.NativeMessaging.csproj",
+      "src\\Tgp.Host\\Tgp.Host.csproj",
+      "tests\\Tgp.Core.Tests\\Tgp.Core.Tests.csproj",
+      "tests\\Tgp.NativeMessaging.Tests\\Tgp.NativeMessaging.Tests.csproj",
+      "tests\\Tgp.Host.Tests\\Tgp.Host.Tests.csproj"
+    ]
+  }
+}

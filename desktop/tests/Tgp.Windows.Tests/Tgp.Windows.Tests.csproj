@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests de Tgp.Windows. Cible net8.0-windows (comme le projet testé) : ne
+    compile donc que sur un runner Windows (CI). On teste UNIQUEMENT la logique
+    qui ne requiert PAS d'administrateur (construction/rapprochement des règles
+    de pare-feu, décisions de politique via AppPolicy, matching de chemins
+    sensibles). Les tests qui toucheraient réellement au pare-feu/ETW sont
+    marqués [Fact(Skip=...)] : ils nécessitent la VM Windows admin.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Tgp.Windows\Tgp.Windows.csproj" />
+  </ItemGroup>
+
+</Project>

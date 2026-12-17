@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tgp.Windows — implémentations RÉELLES, spécifiques à Windows, des services
+    plateforme (pare-feu par application, détection d'accès fichiers via ETW,
+    observation des processus) + hôte service Windows.
+
+    *** NÉCESSITE WINDOWS + DROITS ADMINISTRATEUR À L'EXÉCUTION ***
+
+    - Ce projet cible net8.0-windows : il NE COMPILE PAS sur macOS/Linux. Sa
+      compilation est validée par la CI GitHub Actions (job `desktop`,
+      windows-latest), PAS localement sur la machine de dev macOS.
+    - Il est volontairement EXCLU du filtre de solution portable
+      (Tgp.Portable.slnf) pour que le reste reste buildable/testable partout.
+    - Pare-feu : API COM Windows Firewall (INetFwPolicy2) d'abord ; squelette
+      WFP brut (WfpFirewall) laissé comme alternative future derrière IFirewall.
+    - Fichiers : DÉTECTION ETW seulement (le blocage des lectures relèverait
+      d'un minifilter kernel, hors scope).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Tgp.Windows</RootNamespace>
+    <AssemblyName>Tgp.Windows.Service</AssemblyName>
+    <!-- Les API COM/ETW ne sont pertinentes que sur Windows ; évite les
+         avertissements CA1416 sur les membres marqués [SupportedOSPlatform]. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tgp.Core\Tgp.Core.csproj" />
+    <ProjectReference Include="..\Tgp.NativeMessaging\Tgp.NativeMessaging.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Détection ETW (provider kernel FileIO / Process). -->
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.1.16" />
+    <!-- Hébergement service Windows + DI + journalisation. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.EventLog" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

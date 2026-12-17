@@ -24,10 +24,12 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # App desktop .NET — build + tests sur un VRAI runner Windows.
-  # Objectif : la future partie Windows-only (WFP/ETW, net8.0-windows)
-  # compilera et se testera ici sans VM locale. Pour l'instant, la solution
-  # portable est construite/testée en Release.
+  # App desktop .NET — solution COMPLÈTE (y compris Tgp.Windows, net8.0-windows)
+  # sur un VRAI runner Windows. C'est ICI, et seulement ici, qu'est validée la
+  # compilation de la partie Windows-only (pare-feu COM, ETW, service) : la
+  # machine de dev macOS ne peut pas la compiler. Les tests réellement
+  # dépendants de l'administrateur (pare-feu/ETW) sont [Fact(Skip=...)], donc la
+  # CI non-admin reste verte ; ils se lancent à la main sur la VM Windows admin.
   desktop:
     runs-on: windows-latest
     steps:
@@ -36,3 +38,15 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet test desktop/Tgp.sln --configuration Release
+
+  # Garde-fou de PORTABILITÉ : la partie portable (Tgp.Core, Tgp.NativeMessaging,
+  # Tgp.Host + tests) doit continuer de construire/tester sur Linux via le filtre
+  # de solution, sans jamais dépendre d'une API Windows.
+  portable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test desktop/Tgp.Portable.slnf --configuration Release
