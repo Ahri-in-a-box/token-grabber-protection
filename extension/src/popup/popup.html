@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="popup.css" />
+    <title>Token Grabber Protection</title>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../icons/icon-32.png" width="22" height="22" alt="" />
+        <span>Token Grabber Protection</span>
+      </div>
+      <label class="switch" title="Activer / désactiver la protection">
+        <input type="checkbox" id="toggle-enabled" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section id="status" class="status">
+      <span class="dot"></span>
+      <span id="status-text">Protection active</span>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><div class="num" id="stat-phishing">0</div><div class="lbl">Phishing</div></div>
+      <div class="stat"><div class="num" id="stat-exfil">0</div><div class="lbl">Exfiltration</div></div>
+      <div class="stat"><div class="num" id="stat-oauth">0</div><div class="lbl">OAuth</div></div>
+      <div class="stat"><div class="num" id="stat-token">0</div><div class="lbl">Lectures</div></div>
+    </section>
+
+    <section class="alerts-head">
+      <h2>Alertes récentes</h2>
+      <button id="clear-alerts" class="link">Effacer</button>
+    </section>
+    <ul id="alerts" class="alerts"></ul>
+    <p id="no-alerts" class="empty" hidden>Aucune alerte. ✨</p>
+
+    <footer>
+      <button id="open-options" class="link">Réglages avancés…</button>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

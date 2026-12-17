@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="options.css" />
+    <title>Réglages — Token Grabber Protection</title>
+  </head>
+  <body>
+    <main>
+      <h1>🛡️ Token Grabber Protection</h1>
+      <p class="sub">Réglages de la protection. Les modifications sont enregistrées automatiquement.</p>
+
+      <section class="card">
+        <h2>Protection</h2>
+        <div class="row">
+          <div><div class="t">Activer la protection</div><div class="d">Interrupteur général.</div></div>
+          <label class="switch"><input type="checkbox" data-setting="enabled" /><span class="slider"></span></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Modules de détection</h2>
+        <div class="row">
+          <div><div class="t">Blocage du phishing</div><div class="d">Détecte les domaines sosies et affiche un avertissement.</div></div>
+          <label class="switch"><input type="checkbox" data-setting="blockPhishing" /><span class="slider"></span></label>
+        </div>
+        <div class="row">
+          <div><div class="t">Détection d'exfiltration</div><div class="d">Repère les tokens envoyés vers un domaine tiers ou non légitime.</div></div>
+          <label class="switch"><input type="checkbox" data-setting="detectExfiltration" /><span class="slider"></span></label>
+        </div>
+        <div class="row sub-row">
+          <div><div class="t">En cas d'exfiltration</div><div class="d">« Bloquer » ajoute une règle réseau pour les requêtes futures vers l'endpoint.</div></div>
+          <select data-setting="exfiltrationMode">
+            <option value="warn">Avertir seulement</option>
+            <option value="block">Bloquer (recommandé)</option>
+          </select>
+        </div>
+        <div class="row">
+          <div><div class="t">Analyse OAuth</div><div class="d">Alerte sur les demandes d'autorisation sensibles (Gmail, Drive, repo…).</div></div>
+          <label class="switch"><input type="checkbox" data-setting="analyzeOAuth" /><span class="slider"></span></label>
+        </div>
+        <div class="row">
+          <div>
+            <div class="t">Détection de lecture de tokens</div>
+            <div class="d">Repère les scripts lisant cookies/localStorage.
+              <em>Couche best-effort : contournable en same-origin, utile surtout contre les scripts tiers injectés.</em>
+            </div>
+          </div>
+          <label class="switch"><input type="checkbox" data-setting="detectTokenAccess" /><span class="slider"></span></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Liste blanche</h2>
+        <p class="d">Domaines exclus de toute détection.</p>
+        <div class="allow-add">
+          <input type="text" id="allow-input" placeholder="exemple.com" />
+          <button id="allow-add-btn">Ajouter</button>
+        </div>
+        <ul id="allowlist" class="allowlist"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Application desktop <span class="badge">bonus</span></h2>
+        <div class="row">
+          <div><div class="t">Communication Native Messaging</div><div class="d">Permet à l'app desktop de recevoir les alertes et de demander le verrouillage des sessions. Nécessite l'app installée.</div></div>
+          <label class="switch"><input type="checkbox" data-setting="nativeMessagingEnabled" /><span class="slider"></span></label>
+        </div>
+      </section>
+
+      <p class="saved" id="saved">Enregistré ✓</p>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
